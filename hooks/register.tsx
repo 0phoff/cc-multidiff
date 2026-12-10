@@ -1,11 +1,10 @@
 import { atom, read, update } from 'claude-code'
 import type { Register } from 'claude-code'
 
-import { colors, tintsFor } from './colors'
+import { tintsFor } from './colors'
 import { readLines } from './git'
 import {
   getMovedColors,
-  getPins,
   getSettings,
   getShowClean,
   getWordDiff,
@@ -33,9 +32,7 @@ const error = atom({ plugin: 'multidiff', key: 'error' } as const, null)
 const collapsed = atom({ plugin: 'multidiff', key: 'collapsed' } as const, [] as string[])
 // Whether the three dot menu of the toolbar is open.
 const menuOpen = atom({ plugin: 'multidiff', key: 'menuOpen' } as const, false)
-// Bumped on every pin change, so the sites that read the pins draw again.
-const pinTick = atom({ plugin: 'multidiff', key: 'pinTick' } as const, 0)
-// Same for the word highlighting.
+// Bumped on every change of the word highlighting, so the sites that read it draw again.
 const wordTick = atom({ plugin: 'multidiff', key: 'wordTick' } as const, 0)
 // Same for showing repos without changes in the tree.
 const cleanTick = atom({ plugin: 'multidiff', key: 'cleanTick' } as const, 0)
@@ -52,13 +49,11 @@ const expanded = atom({ plugin: 'multidiff', key: 'expanded' } as const, {} as E
 // overview, or the tree and the diff of a focused section.
 const paneRender = async ($: any, e: any) => {
   const { Box, Text, Button, Code, Select } = $.ui.resolve(e)
-  await read($, pinTick)
   await read($, wordTick)
   await read($, cleanTick)
   await read($, movedTick)
   await read($, settingsTick)
   const cfg = await getSettings($)
-  const isPinned = (await getPins($)).includes(await $.session.root())
   const menuIsOpen = await read($, menuOpen)
   const snap = await read($, snapshot)
   const focused = await read($, focus)
@@ -100,7 +95,7 @@ const paneRender = async ($: any, e: any) => {
 
   return (
     <Box flexDirection="column">
-      {toolbar($, ctx, { isFocusing, err, cfg, isPinned, menuIsOpen, contextPath })}
+      {toolbar($, ctx, { isFocusing, err, cfg, menuIsOpen, contextPath })}
 
       {(isRoot || !isFocusing) && snap.roots.length > 0 && section($, ctx, { id: ROOT, title: `Repositories: ${snap.root.split('/').filter(Boolean).pop() ?? snap.root}`, summary: `${rootTotal} changed` })}
       {(isRoot || !isFocusing) && (isRoot ? [focusBody($, ctx, ROOT, snap.roots, only)] : snap.roots.map((r, i) => repoRow($, ctx, ROOT, r, i === 0, snap.roots)))}
@@ -123,8 +118,19 @@ const paneRender = async ($: any, e: any) => {
   )
 }
 
+// Offer a button to cc-hotbar (a file it reads); harmless when it is not installed.
+async function contribute($: any) {
+  try {
+    const file = `${await $.env.get('HOME')}/.claude/hotbar.d/multidiff.json`
+    await $.fs.write(file, JSON.stringify({ id: 'multidiff', label: 'multidiff', icon: '⎇' }))
+  } catch {
+    // No hotbar: nothing to do.
+  }
+}
+
 export const register: Register = on => {
   on('session.start', async ($, e, next) => {
+    await contribute($)
     await $.command.register({
       name: 'multidiff',
       description: 'Toggle the Multidiff pane (repos + worktrees); `--kill` resets it and closes the pane',
@@ -142,25 +148,6 @@ export const register: Register = on => {
     return { text: isOpen ? 'Multidiff pane opened.' : 'Multidiff pane closed.' }
   })
 
-  // The button above the prompt, shown in the folders the pane was pinned for.
-  on('ui.render', { component: 'AbovePrompt' }, async ($, e, next) => {
-    await read($, pinTick)
-    // The band draws one tree: take what the other plugins drew and put the button beside it.
-    const below = await next(e)
-    if (e.props.hasSurvey || !(await getPins($)).includes(await $.session.root())) return below
-    const { Box, Button, Text } = $.ui.resolve(e)
-    return (
-      <Box flexDirection="row">
-        {below}
-        <Box flexShrink={0} marginLeft={below ? 2 : 0}>
-          <Button key="multidiff" plain onPress={() => togglePane($)}>
-            <Text bold color={colors.accent}>⎇ multidiff</Text>
-          </Button>
-        </Box>
-      </Box>
-    )
-  })
-
   on('tool.call', async ($, e, next) => {
     const ran = await next(e)
     if (['Bash', 'Edit', 'Write', 'NotebookEdit'].includes(e.tool)) {
@@ -170,5 +157,10 @@ export const register: Register = on => {
   })
 
   on('ui.render', { component: 'Pane', requestId: PANE }, ($, e) => paneRender($, e))
-}
 
+  // A press on this plugin's hotbar button.
+  on('ui.press', { plugin: 'cc-hotbar', element: 'multidiff' }, async $ => {
+    void togglePane($)
+    return { element: 'multidiff' }
+  })
+}

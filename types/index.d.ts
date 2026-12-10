@@ -17,7 +17,6 @@ declare module 'claude-code' {
       collapsed: string[]
       error: string | null
       menuOpen: boolean
-      pinTick: number
       wordTick: number
       cleanTick: number
       movedTick: number

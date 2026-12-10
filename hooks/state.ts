@@ -13,7 +13,6 @@ const focus = { plugin: 'multidiff', key: 'focus' } as const
 const menuOpen = { plugin: 'multidiff', key: 'menuOpen' } as const
 const movedTick = { plugin: 'multidiff', key: 'movedTick' } as const
 const pages = { plugin: 'multidiff', key: 'pages' } as const
-const pinTick = { plugin: 'multidiff', key: 'pinTick' } as const
 const settingsTick = { plugin: 'multidiff', key: 'settingsTick' } as const
 const snapshot = { plugin: 'multidiff', key: 'snapshot' } as const
 const view = { plugin: 'multidiff', key: 'view' } as const
@@ -29,8 +28,7 @@ export const PANE = 'multidiff'
 export const ROOT = '__root__'
 // The tree nodes (repo and folder keys) the person has folded.
 // Whether the three dot menu of the toolbar is open.
-// Bumped on every pin change, so the sites that read the pins draw again.
-// Same for the word highlighting.
+// Bumped on every change of the word highlighting, so the sites that read it draw again.
 // Same for the moved line colours.
 // Same for the diff setting.
 // Lines of context added by the arrows between two hunks, by `<dir>/<path>@<first line of the hunk below>`.
@@ -128,20 +126,6 @@ export async function pickMode($: any, cfg: Settings, mode: Settings['mode']) {
   await setSettings($, { mode: 'local', branch: '' })
 }
 
-// The folders the prompt button is pinned for, kept across sessions.
-export const PINS = 'pinnedFolders'
-export async function getPins($: any): Promise<string[]> {
-  const list = await $.store.get(PINS)
-  return Array.isArray(list) ? list : []
-}
-export async function togglePin($: any) {
-  const cwd: string = await $.session.root()
-  const pins = await getPins($)
-  const next = pins.includes(cwd) ? pins.filter(p => p !== cwd) : [...pins, cwd]
-  await $.store.set(PINS, next)
-  await update($, pinTick, n => n + 1)
-}
-
 // Whether edited lines get their changed words highlighted, kept across sessions: off by default.
 export const WORD_DIFF = 'wordDiff'
 export async function getWordDiff($: any): Promise<boolean> {
@@ -185,7 +169,7 @@ export async function togglePane($: any): Promise<boolean> {
 }
 
 // Kill switch: drops any running refresh, resets every value the pane draws from and closes the
-// pane, so the next /multidiff starts clean. Pins and diff-mode settings (the store) are kept.
+// pane, so the next /multidiff starts clean. Diff-mode settings (the store) are kept.
 export async function killPlugin($: any) {
   epoch++
   refreshing = null
@@ -199,7 +183,6 @@ export async function killPlugin($: any) {
   await update($, collapsed, () => [])
   await update($, pages, () => ({}))
   await update($, expanded, () => ({}))
-  await update($, pinTick, () => 0)
   await update($, wordTick, () => 0)
   await update($, cleanTick, () => 0)
   await update($, movedTick, () => 0)

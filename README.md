@@ -17,7 +17,9 @@ Run the following commands in your claude code chat to add the marketplace and i
 ```
 
 ## Usage
-Run `/multidiff` to open the pane, and again to close it. You can also pin it per folder so it adds a button above the prompt.
+Run `/multidiff` to open the pane, and again to close it.
+
+With [cc-hotbar](https://github.com/0phoff/cc-hotbar) installed, a `⎇ multidiff` button appears in its bar above the prompt and toggles the pane, even while Claude is working. Where it sits and in which folders it shows is set in the hotbar's config. Without the hotbar there is no button: use `/multidiff`.
 
 ### Overview
 - One banner for the root repos and one per worktree, each with its number of changed files.
