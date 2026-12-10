@@ -1,9 +1,10 @@
 import { update } from 'claude-code'
 
 import { colors } from '../colors'
+import { showChanges } from '../changes'
 import { openIn, VSCODE, ZED } from '../editor'
 import { EDIT_BRANCH, killPlugin, MODE_LABELS, MODES, pickMode, refresh, toggleMovedColors, toggleShowClean, toggleWordDiff } from '../state'
-import type { Settings } from '../../types'
+import type { RepoInfo, Settings } from '../../types'
 import type { Ctx } from './ctx'
 
 // References to the plugin's state atoms, which are defined in register.tsx. The plugin loader reads
@@ -20,10 +21,12 @@ type ToolbarProps = {
   menuIsOpen: boolean
   // The folder the editor buttons open.
   contextPath: string
+  // The repo the Changes button opens, or null when none is open (the button is then hidden).
+  openRepo: RepoInfo | null
 }
 
 // The row of buttons on top, the diff selector and the three dot menu with its panel of toggles.
-export function toolbar($: any, ctx: Ctx, { isFocusing, err, cfg, menuIsOpen, contextPath }: ToolbarProps) {
+export function toolbar($: any, ctx: Ctx, { isFocusing, err, cfg, menuIsOpen, contextPath, openRepo }: ToolbarProps) {
   const { Box, Text, Button, Select, words, showMoved, showClean } = ctx
   return [
     <Box key="toolbar" width="100%">
@@ -44,6 +47,11 @@ export function toolbar($: any, ctx: Ctx, { isFocusing, err, cfg, menuIsOpen, co
       <Button key="zed" plain onPress={() => openIn($, ZED, contextPath)}>
         <Text bold color={colors.toolbarButton}>ⓩ </Text>
       </Button>
+      {openRepo && (
+        <Button key="changes" plain onPress={() => showChanges($, openRepo)}>
+          <Text bold color={colors.toolbarButton}>Δ </Text>
+        </Button>
+      )}
       {err && <Text color={colors.danger}> {err}</Text>}
       <Box flexGrow={1} />
       <Select

@@ -91,11 +91,13 @@ const paneRender = async ($: any, e: any) => {
 
   // The folder the editor buttons open: the focused worktree, else the helena folder.
   const contextPath = activeWt ? `${snap.root}/worktrees/${activeWt.name}` : snap.root
+  // The repo the Changes button opens: the one the focused section is narrowed to.
+  const openRepo = (activeWt?.repos ?? snap.roots).find(r => r.name === only) ?? null
   const rootTotal = snap.roots.reduce((n, r) => n + r.changes.length, 0)
 
   return (
     <Box flexDirection="column">
-      {toolbar($, ctx, { isFocusing, err, cfg, menuIsOpen, contextPath })}
+      {toolbar($, ctx, { isFocusing, err, cfg, menuIsOpen, contextPath, openRepo })}
 
       {(isRoot || !isFocusing) && snap.roots.length > 0 && section($, ctx, { id: ROOT, title: `Repositories: ${snap.root.split('/').filter(Boolean).pop() ?? snap.root}`, summary: `${rootTotal} changed` })}
       {(isRoot || !isFocusing) && (isRoot ? [focusBody($, ctx, ROOT, snap.roots, only)] : snap.roots.map((r, i) => repoRow($, ctx, ROOT, r, i === 0, snap.roots)))}
