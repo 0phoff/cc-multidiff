@@ -29,20 +29,20 @@ export function toolbar($: any, ctx: Ctx, { isFocusing, err, cfg, menuIsOpen, co
     <Box key="toolbar" width="100%">
       {isFocusing && (
         <Button key="back" plain onPress={async () => { await update($, view, () => null); await update($, focusRepo, () => null); await update($, focus, () => null) }}>
-          <Text bold color={colors.accent}>← </Text>
+          <Text bold color={colors.toolbarButton}>← </Text>
         </Button>
       )}
       <Button key="refresh" plain onPress={() => refresh($)}>
-        <Text bold color={colors.accent}>↻ </Text>
+        <Text bold color={colors.toolbarButton}>↻ </Text>
       </Button>
       <Button key="kill" plain onPress={() => killPlugin($)}>
-        <Text bold color={colors.danger}>✕ </Text>
+        <Text bold color={colors.toolbarButton}>✕ </Text>
       </Button>
       <Button key="code" plain onPress={() => openIn($, VSCODE, contextPath)}>
-        <Text bold color={colors.accent}>ⓥ </Text>
+        <Text bold color={colors.toolbarButton}>ⓥ </Text>
       </Button>
       <Button key="zed" plain onPress={() => openIn($, ZED, contextPath)}>
-        <Text bold color={colors.accent}>ⓩ </Text>
+        <Text bold color={colors.toolbarButton}>ⓩ </Text>
       </Button>
       {err && <Text color={colors.danger}> {err}</Text>}
       <Box flexGrow={1} />
@@ -58,7 +58,7 @@ export function toolbar($: any, ctx: Ctx, { isFocusing, err, cfg, menuIsOpen, co
         onSelect={v => pickMode($, cfg, v === EDIT_BRANCH ? 'branch' : (v as Settings['mode']))}
       />
       <Button key="menu" plain onPress={() => update($, menuOpen, open => !open)}>
-        <Text bold color={colors.accent}>⋮</Text>
+        <Text bold color={colors.toolbarButton}>⋮</Text>
       </Button>
     </Box>,
     menuIsOpen && (

@@ -5,7 +5,9 @@
 export const colors = {
   // Buttons and links.
   accent: 'suggestion',
-  // The kill button, error messages, a repo whose branch is missing.
+  // The buttons in the toolbar on top.
+  toolbarButton: 'white',
+  // Error messages, a repo whose branch is missing.
   danger: 'error',
   // Diff rows and their `+` / `-` markers.
   rowAdded: 'diffAddedDimmed',
